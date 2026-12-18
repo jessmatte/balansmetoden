@@ -1,0 +1,1894 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=06374927-c40a-4d4d-983a-51f13e2a9c7a
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Balansmetoden - Steg för Steg</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --error: #dc2626;
+      --highlight: #fef08a;
+      --highlight-border: #eab308;
+      --notebook-line: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card-bg);
+      padding: 1rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .phase-tabs {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .tab-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .progress-container {
+      width: 100%;
+    }
+
+    .progress-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .app-grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      font-size: 0.875rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .equation-main-box {
+      background: #eff6ff;
+      border: 2px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .equation-main-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .equation-main-display {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: #1e40af;
+      letter-spacing: 1px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .rule-item {
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+    }
+
+    .rule-item.active-highlight {
+      background: var(--highlight);
+      border-color: var(--highlight-border);
+      font-weight: 700;
+      transform: scale(1.02);
+    }
+
+    .rule-number {
+      font-weight: bold;
+      margin-right: 0.4rem;
+    }
+
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .trail-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+    }
+
+    .trail-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--success);
+      font-weight: 600;
+      background: #f0fdf4;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid #bbf7d0;
+    }
+
+    .notebook-display {
+      background: #ffffff;
+      border: 2px solid var(--notebook-line);
+      border-radius: 8px;
+      padding: 1.25rem;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.3rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .nb-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .nb-divider {
+      width: 80%;
+      height: 2px;
+      background-color: var(--text);
+      margin: 0.25rem 0;
+    }
+
+    .step-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      border-top: 2px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .step-header {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .prompt-text {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.5rem;
+    }
+
+    .btn-option {
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-option:hover {
+      background: var(--bg);
+      border-color: var(--primary);
+    }
+
+    .btn-option.selected {
+      background: var(--primary) !important;
+      color: white !important;
+      border-color: var(--primary) !important;
+    }
+
+    .fraction {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      padding: 0 4px;
+    }
+
+    .fraction-top {
+      border-bottom: 2px solid var(--text);
+      padding-bottom: 2px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .fraction-bottom {
+      padding-top: 2px;
+      width: 100%;
+      text-align: center;
+    }
+
+    input[type="text"] {
+      width: 85px;
+      height: 38px;
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--primary);
+    }
+
+    input[type="text"]:disabled {
+      background: #f1f5f9;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+
+    /* Light grey placeholder styling */
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+      font-size: 0.95rem;
+      opacity: 0.7;
+    }
+
+    .btn-submit {
+      padding: 0.6rem 1.2rem;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-next {
+      padding: 0.75rem 1.5rem;
+      background: var(--success);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      align-self: center;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-next:hover {
+      background: #15803d;
+      transform: scale(1.02);
+    }
+
+    .feedback {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+      margin-top: 0.5rem;
+    }
+
+    .feedback.error {
+      display: block;
+      background: #fef2f2;
+      color: var(--error);
+      border: 1px solid #fecaca;
+    }
+
+    .feedback.success {
+      display: block;
+      background: #f0fdf4;
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 450px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-content h2 {
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-content p {
+      margin-bottom: 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .op-selector {
+      display: inline-flex;
+      gap: 0.2rem;
+      background: #e2e8f0;
+      padding: 0.2rem;
+      border-radius: 6px;
+    }
+
+    .op-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .op-btn.selected {
+      background: var(--primary);
+      color: white;
+    }
+
+    .side-control-box {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #f1f5f9;
+      padding: 0.5rem;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-top">
+      <h1>Balansmetoden</h1>
+      <div class="phase-tabs">
+        <button id="tab-fas1" class="tab-btn active" onclick="switchPhase(1)">Fas 1</button>
+        <button id="tab-fas2" class="tab-btn" onclick="switchPhase(2)" disabled>🔒 Fas 2</button>
+        <button id="tab-fas3" class="tab-btn" onclick="switchPhase(3)" disabled>🔒 Fas 3</button>
+        <button id="tab-fas4" class="tab-btn" onclick="switchPhase(4)" disabled>🔒 Fas 4</button>
+      </div>
+    </div>
+    <div class="progress-container">
+      <div class="progress-labels">
+        <span id="progress-text">Framsteg (0/4)</span>
+        <span id="score-text">Poäng: 0</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-bar" class="progress-bar-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-grid">
+    <section class="left-col">
+      <div class="card">
+        <div class="equation-main-box">
+          <div class="equation-main-title">Aktuell Ekvation</div>
+          <div id="equation-main-display" class="equation-main-display"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Steg i Balansmetoden</div>
+        <ul class="rules-list">
+          <li id="rule-1" class="rule-item">
+            <span class="rule-number">1.</span> Förenkla varje sida
+          </li>
+          <li id="rule-2" class="rule-item">
+            <span class="rule-number">2.</span> Få variabeln ensam
+          </li>
+          <li id="rule-3" class="rule-item">
+            <span class="rule-number">3.</span> Svagaste räknesätt först
+          </li>
+          <li id="rule-4" class="rule-item">
+            <span class="rule-number">4.</span> MOTSATSEN på BÅDA sidor
+          </li>
+          <li id="rule-5" class="rule-item">
+            <span class="rule-number">5.</span> Om variabeltermer finns på båda sidor, ta bort den minsta variabeltermen först
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="right-col">
+      <div class="card">
+        <div id="trail-container" class="trail-container"></div>
+        <div id="notebook-display" class="notebook-display"></div>
+        <div id="workspace" class="step-box"></div>
+        <div id="feedback-box" class="feedback"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="modal" class="modal-overlay">
+    <div class="modal-content">
+      <h2 id="modal-title">Bra jobbat! 🎉</h2>
+      <p id="modal-body">Du har klarat alla uppgifter i denna fas.</p>
+      <button id="modal-btn" class="btn-submit" style="align-self: center;" onclick="closeModal()">Fortsätt</button>
+    </div>
+  </div>
+
+  <script>
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getRandomIntExcluding(min, max, exclude) {
+      let num;
+      do {
+        num = getRandomInt(min, max);
+      } while (num === exclude);
+      return num;
+    }
+
+    function getRandomVar() {
+      const vars = ['x', 'y', 'z', 'q', 'v', 'a', 'b'];
+      return vars[Math.floor(Math.random() * vars.length)];
+    }
+
+    let phase1Problems = [];
+    let phase2Problems = [];
+    let phase3Problems = [];
+    let phase4Problems = [];
+
+    function generatePhase1Problems() {
+      const v = getRandomVar();
+      
+      // Template 1: Addition on left (v + A = B)
+      const a1 = getRandomInt(2, 8);
+      const ans1 = getRandomInt(2, 6);
+      const b1 = ans1 + a1;
+
+      // Template 2: Subtraktion on right (B = v - A)
+      const a2 = getRandomInt(2, 6);
+      const ans2 = getRandomInt(4, 9);
+      const b2 = ans2 - a2;
+
+      // Template 3: Multiplikation on right (B = A * v)
+      const a3 = getRandomInt(2, 5);
+      const ans3 = getRandomInt(2, 6);
+      const b3 = a3 * ans3;
+
+      // Template 4: Division on left (v / A = B)
+      const a4 = getRandomInt(2, 4);
+      const ans4 = getRandomInt(2, 5) * a4;
+      const b4 = ans4 / a4;
+
+      return [
+        { eqStr: `${v} + ${a1} = ${b1}`, var: v, side: "left", numToElim: a1, currOp: "+", currOpLabel: "Addition (+)", invOp: "-", invOpLabel: "Subtraktion (-)", ans: ans1, type: "add" },
+        { eqStr: `${b2} = ${v} - ${a2}`, var: v, side: "right", numToElim: a2, currOp: "-", currOpLabel: "Subtraktion (-)", invOp: "+", invOpLabel: "Addition (+)", ans: ans2, type: "sub" },
+        { eqStr: `${b3} = ${a3}${v}`, var: v, side: "right", numToElim: a3, currOp: "*", currOpLabel: "Multiplikation (·)", invOp: "/", invOpLabel: "Division (÷)", ans: ans3, type: "mult" },
+        { eqStr: `${v} / ${a4} = ${b4}`, var: v, side: "left", numToElim: a4, currOp: "/", currOpLabel: "Division (÷)", invOp: "*", invOpLabel: "Multiplikation (·)", ans: ans4, type: "div" }
+      ];
+    }
+
+    function generatePhase2Problems() {
+      const v1 = getRandomVar();
+      const coeff1 = getRandomInt(2, 4);
+      const const1 = getRandomIntExcluding(2, 5, coeff1);
+      const ans1 = getRandomInt(2, 5);
+      const stage1R1 = coeff1 * ans1;
+      const total1 = stage1R1 + const1;
+
+      const v2 = getRandomVar();
+      const denom2 = getRandomInt(2, 4);
+      const const2 = getRandomIntExcluding(2, 5, denom2);
+      const stage1R2 = getRandomInt(3, 5);
+      const total2 = stage1R2 - const2;
+      const ans2 = stage1R2 * denom2;
+
+      const v3 = getRandomVar();
+      const coeff3 = getRandomInt(2, 4);
+      const const3 = getRandomIntExcluding(2, 5, coeff3);
+      const ans3 = getRandomInt(2, 5);
+      const stage1R3 = coeff3 * ans3;
+      const total3 = stage1R3 - const3;
+
+      return [
+        { eqStr: `${coeff1}${v1} + ${const1} = ${total1}`, var: v1, side: "left", opsOnSide: ["mult", "add"], weakestOp: "add", numToElim: const1, constVal: const1, constOp: "+", coeffVal: coeff1, coeffOp: "*", stage1Ans: stage1R1, stage1L: `${coeff1}${v1}`, stage1R: `${stage1R1}`, finalAns: ans1, type: "add-mult" },
+        { eqStr: `${v2} / ${denom2} - ${const2} = ${total2}`, var: v2, side: "left", opsOnSide: ["div", "sub"], weakestOp: "sub", numToElim: const2, constVal: const2, constOp: "-", coeffVal: denom2, denom: denom2, totalVal: total2, coeffOp: "/", stage1Ans: stage1R2, stage1L: `${v2}/${denom2}`, stage1R: `${stage1R2}`, finalAns: ans2, type: "sub-div" },
+        { eqStr: `${total3} = ${coeff3}${v3} - ${const3}`, var: v3, side: "right", opsOnSide: ["mult", "sub"], weakestOp: "sub", numToElim: const3, constVal: const3, constOp: "-", coeffVal: coeff3, coeffOp: "*", stage1Ans: stage1R3, stage1L: `${total3 + const3}`, stage1R: `${coeff3}${v3}`, finalAns: ans3, type: "sub-mult" }
+      ];
+    }
+
+    function generatePhase3Problems() {
+      const v1 = getRandomVar();
+      const coeff1 = getRandomInt(2, 4);
+      const const1 = getRandomIntExcluding(2, 5, coeff1);
+      const ans1 = getRandomInt(2, 5);
+      const stage1R1 = coeff1 * ans1;
+      const total1 = stage1R1 - const1;
+
+      const v2 = getRandomVar();
+      const denom2 = getRandomInt(2, 4);
+      const const2 = getRandomIntExcluding(2, 5, denom2);
+      const stage1R2 = getRandomInt(3, 5);
+      const total2 = stage1R2 + const2;
+      const ans2 = stage1R2 * denom2;
+
+      const v3 = getRandomVar();
+      const coeff3 = getRandomInt(2, 4);
+      const const3 = getRandomIntExcluding(2, 5, coeff3);
+      const ans3 = getRandomInt(2, 5);
+      const stage1L3 = coeff3 * ans3;
+      const total3 = stage1L3 + const3;
+
+      return [
+        { eqStr: `${coeff1}${v1} - ${const1} = ${total1}`, var: v1, side: "left", constOp: "-", constVal: const1, coeffOp: "*", coeffVal: coeff1, stage1L: `${coeff1}${v1}`, stage1R: `${stage1R1}`, finalAns: ans1, type: "sub-mult" },
+        { eqStr: `${v2} / ${denom2} + ${const2} = ${total2}`, var: v2, side: "left", constOp: "+", constVal: const2, coeffOp: "/", coeffVal: denom2, denom: denom2, totalVal: total2, stage1L: `${v2}/${denom2}`, stage1R: `${stage1R2}`, finalAns: ans2, type: "add-div" },
+        { eqStr: `${total3} = ${coeff3}${v3} + ${const3}`, var: v3, side: "right", constOp: "+", constVal: const3, coeffOp: "*", coeffVal: coeff3, stage1L: `${stage1L3}`, stage1R: `${coeff3}${v3}`, finalAns: ans3, type: "add-mult" }
+      ];
+    }
+
+    function generatePhase4Problems() {
+      const v1 = getRandomVar();
+      const coeff1 = getRandomInt(2, 4);
+      const const1 = getRandomIntExcluding(2, 5, coeff1);
+      const ans1 = getRandomInt(2, 5);
+      const total1 = (coeff1 * ans1) + const1;
+
+      const v2 = getRandomVar();
+      const denom2 = getRandomInt(2, 4);
+      const const2 = getRandomIntExcluding(2, 5, denom2);
+      const stage1R2 = getRandomInt(3, 5);
+      const total2 = stage1R2 - const2;
+      const ans2 = stage1R2 * denom2;
+
+      const v3 = getRandomVar();
+      const coeff3 = getRandomInt(2, 4);
+      const const3 = getRandomIntExcluding(2, 5, coeff3);
+      const ans3 = getRandomInt(2, 5);
+      const stage1L3 = coeff3 * ans3;
+      const total3 = stage1L3 - const3;
+
+      return [
+        { eqStr: `${coeff1}${v1} + ${const1} = ${total1}`, var: v1, ans: ans1, type: "add-mult" },
+        { eqStr: `${v2} / ${denom2} - ${const2} = ${total2}`, var: v2, denom: denom2, constVal: const2, totalVal: total2, ans: ans2, type: "sub-div" },
+        { eqStr: `${total3} = ${coeff3}${v3} - ${const3}`, var: v3, ans: ans3, type: "sub-mult" }
+      ];
+    }
+
+    let currentPhase = 1;
+    let currentProblemIdx = 0;
+    let score = 0;
+    let phase2Unlocked = false;
+    let phase3Unlocked = false;
+    let phase4Unlocked = false;
+    let attemptPenalized = false;
+    let trail = [];
+    let notebookLines = [];
+    let selectedOps = [];
+
+    let p2SelectedOpL = null;
+    let p2SelectedOpR = null;
+    let p3SelectedOpL = null;
+    let p3SelectedOpR = null;
+
+    const eqMainDisplay = document.getElementById("equation-main-display");
+    const workspace = document.getElementById("workspace");
+    const notebookDisplay = document.getElementById("notebook-display");
+    const trailContainer = document.getElementById("trail-container");
+    const feedbackBox = document.getElementById("feedback-box");
+    const progressText = document.getElementById("progress-text");
+    const scoreText = document.getElementById("score-text");
+    const progressBar = document.getElementById("progress-bar");
+    const tabFas1 = document.getElementById("tab-fas1");
+    const tabFas2 = document.getElementById("tab-fas2");
+    const tabFas3 = document.getElementById("tab-fas3");
+    const tabFas4 = document.getElementById("tab-fas4");
+
+    function init() {
+      // Teacher mode unlock shortcut
+      document.addEventListener('keydown', (e) => {
+        if (e.shiftKey && (e.key === 'L' || e.key === 'l')) {
+          phase2Unlocked = true;
+          phase3Unlocked = true;
+          phase4Unlocked = true;
+          tabFas2.disabled = false;
+          tabFas2.innerText = "Fas 2";
+          tabFas3.disabled = false;
+          tabFas3.innerText = "Fas 3";
+          tabFas4.disabled = false;
+          tabFas4.innerText = "Fas 4";
+        }
+      });
+
+      phase1Problems = generatePhase1Problems();
+      loadProblem();
+    }
+
+    function formatFractionHTML(top, bottom) {
+      return `<div class="fraction"><span class="fraction-top">${top}</span><span class="fraction-bottom">${bottom}</span></div>`;
+    }
+
+    function formatDisplayEquation(prob) {
+      if (prob.type === "div") {
+        if (prob.side === "left") {
+          return `${formatFractionHTML(prob.var, prob.numToElim)} = ${prob.eqStr.split('=')[1].trim()}`;
+        } else {
+          return `${prob.eqStr.split('=')[0].trim()} = ${formatFractionHTML(prob.var, prob.numToElim)}`;
+        }
+      }
+      if (prob.type === "sub-div") {
+        return `${formatFractionHTML(prob.var, prob.denom || prob.coeffVal)} - ${prob.constVal} = ${prob.totalVal}`;
+      }
+      if (prob.type === "add-div" || (prob.stage1L && prob.stage1L.includes('/'))) {
+        if (prob.side === "left") {
+          const constPart = prob.constOp + " " + prob.constVal;
+          return `${formatFractionHTML(prob.var, prob.denom || prob.coeffVal)} ${constPart} = ${prob.eqStr.split('=')[1].trim()}`;
+        }
+      }
+      return prob.eqStr;
+    }
+
+    function highlightRules(ruleNumbers) {
+      document.querySelectorAll(".rule-item").forEach(el => el.classList.remove("active-highlight"));
+      ruleNumbers.forEach(n => {
+        const el = document.getElementById(`rule-${n}`);
+        if (el) el.classList.add("active-highlight");
+      });
+    }
+
+    function showFeedback(text, isError) {
+      feedbackBox.className = `feedback ${isError ? "error" : "success"}`;
+      feedbackBox.innerText = text;
+    }
+
+    function clearFeedback() {
+      feedbackBox.className = "feedback";
+      feedbackBox.innerText = "";
+    }
+
+    function updateProgress() {
+      let total = phase1Problems.length;
+      if (currentPhase === 2) total = phase2Problems.length;
+      if (currentPhase === 3) total = phase3Problems.length;
+      if (currentPhase === 4) total = phase4Problems.length;
+
+      progressText.innerText = `Framsteg (${currentProblemIdx}/${total})`;
+      scoreText.innerText = `Poäng: ${score}`;
+      progressBar.style.width = `${(currentProblemIdx / total) * 100}%`;
+    }
+
+    function addTrail(text) {
+      trail.push(text);
+      renderTrail();
+    }
+
+    function renderTrail() {
+      trailContainer.innerHTML = trail.map(t => `<div class="trail-item">✓ ${t}</div>`).join('');
+    }
+
+    function renderNotebook() {
+      notebookDisplay.innerHTML = notebookLines.join('');
+    }
+
+    function getCurrentProblem() {
+      if (currentPhase === 1) return phase1Problems[currentProblemIdx];
+      if (currentPhase === 2) return phase2Problems[currentProblemIdx];
+      if (currentPhase === 3) return phase3Problems[currentProblemIdx];
+      return phase4Problems[currentProblemIdx];
+    }
+
+    function loadProblem() {
+      clearFeedback();
+      trail = [];
+      notebookLines = [];
+      selectedOps = [];
+      renderTrail();
+      updateProgress();
+      attemptPenalized = false;
+
+      const prob = getCurrentProblem();
+      eqMainDisplay.innerHTML = formatDisplayEquation(prob);
+      notebookLines.push(`<div class="nb-line">${formatDisplayEquation(prob)}</div>`);
+      renderNotebook();
+
+      if (currentPhase === 1) {
+        renderInitialSideStep();
+      } else if (currentPhase === 2) {
+        renderInitialSideStep();
+      } else if (currentPhase === 3) {
+        renderPhase3Step1();
+      } else if (currentPhase === 4) {
+        renderPhase4Step1();
+      }
+    }
+
+    /* ---------------- INITIAL STEP: Identify Variable Side (Phase 1 & 2) ---------------- */
+
+    function renderInitialSideStep() {
+      highlightRules([2]);
+      const prob = getCurrentProblem();
+      workspace.innerHTML = `
+        <div class="step-header">Del 1: Steg 1 - Identifiera sida</div>
+        <div class="prompt-text">Vilken sida står variabeln (${prob.var}) på?</div>
+        <div class="options-grid">
+          <button id="btn-side-vl" class="btn-option" onclick="submitSideSelection('left')">Vänster sida (VL)</button>
+          <button id="btn-side-hl" class="btn-option" onclick="submitSideSelection('right')">Höger sida (HL)</button>
+        </div>
+      `;
+    }
+
+    function submitSideSelection(selectedSide) {
+      const prob = getCurrentProblem();
+      if (selectedSide === prob.side) {
+        clearFeedback();
+        const label = prob.side === 'left' ? 'Vänster sida (VL)' : 'Höger sida (HL)';
+        addTrail(`Variabelns sida: ${label}`);
+        if (currentPhase === 1) {
+          renderPhase1Step1();
+        } else {
+          renderPhase2Step2();
+        }
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Titta noggrant på ekvationen. På vilken sida om likhetstecknet finns ${prob.var}?`, true);
+      }
+    }
+
+    /* ---------------- PHASE 1 LOGIC ---------------- */
+
+    function renderPhase1Step1() {
+      highlightRules([2]);
+      const prob = phase1Problems[currentProblemIdx];
+      workspace.innerHTML = `
+        <div class="step-header">Steg 1 av 4: Identifiera talet</div>
+        <div class="prompt-text">Vilket tal vill du ta bort för att variabeln (${prob.var}) ska bli ensam?</div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <input type="text" id="p1-num" autofocus onkeydown="if(event.key==='Enter') submitP1Num()">
+          <button class="btn-submit" onclick="submitP1Num()">Bekräfta</button>
+        </div>
+      `;
+      document.getElementById("p1-num").focus();
+    }
+
+    function submitP1Num() {
+      const prob = phase1Problems[currentProblemIdx];
+      const val = parseInt(document.getElementById("p1-num").value.trim(), 10);
+      if (val === prob.numToElim) {
+        clearFeedback();
+        addTrail(`Talet vi vill ta bort: ${prob.numToElim}`);
+        renderPhase1Step2();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Titta på vilket tal som sitter ihop med variabeln (${prob.var}).`, true);
+      }
+    }
+
+    function renderPhase1Step2() {
+      highlightRules([2]);
+      const prob = phase1Problems[currentProblemIdx];
+      workspace.innerHTML = `
+        <div class="step-header">Steg 2 av 4: Nuvarande räknesätt</div>
+        <div class="prompt-text">Vilket räknesätt finns att börja med?</div>
+        <div class="options-grid">
+          <button id="btn-op-add" class="btn-option" onclick="selectP1CurrOp('+')">Addition (+)</button>
+          <button id="btn-op-sub" class="btn-option" onclick="selectP1CurrOp('-')">Subtraktion (-)</button>
+          <button id="btn-op-mult" class="btn-option" onclick="selectP1CurrOp('*')">Multiplikation (·)</button>
+          <button id="btn-op-div" class="btn-option" onclick="selectP1CurrOp('/')">Division (÷)</button>
+        </div>
+      `;
+    }
+
+    function selectP1CurrOp(op) {
+      document.querySelectorAll(".btn-option").forEach(b => b.classList.remove("selected"));
+      const btnMap = { '+': 'btn-op-add', '-': 'btn-op-sub', '*': 'btn-op-mult', '/': 'btn-op-div' };
+      document.getElementById(btnMap[op]).classList.add("selected");
+
+      const prob = phase1Problems[currentProblemIdx];
+      setTimeout(() => {
+        if (op === prob.currOp) {
+          clearFeedback();
+          addTrail(`Nuvarande räknesätt: ${prob.currOpLabel}`);
+          renderPhase1Step3();
+        } else {
+          attemptPenalized = true;
+          showFeedback("Fel räknesätt. Titta på hur talet sitter ihop med variabeln.", true);
+        }
+      }, 250);
+    }
+
+    function renderPhase1Step3() {
+      highlightRules([4]);
+      const prob = phase1Problems[currentProblemIdx];
+      workspace.innerHTML = `
+        <div class="step-header">Steg 3 av 4: Bestäm motsatt operation</div>
+        <div class="prompt-text">Vad är motsatsen, och med vilket tal?</div>
+        <div class="options-grid" style="margin-bottom:0.5rem;">
+          <button id="btn-inv-add" class="btn-option" onclick="selectP1InvOp('+')">+ (Plus)</button>
+          <button id="btn-inv-sub" class="btn-option" onclick="selectP1InvOp('-')">- (Minus)</button>
+          <button id="btn-inv-mult" class="btn-option" onclick="selectP1InvOp('*')">· (Multiplicera)</button>
+          <button id="btn-inv-div" class="btn-option" onclick="selectP1InvOp('/')">/ (Dividera)</button>
+        </div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span>Med vilket tal? </span>
+          <input type="text" id="p1-inv-num" autofocus onkeydown="if(event.key==='Enter') submitP1Inv()">
+          <button class="btn-submit" onclick="submitP1Inv()">Bekräfta</button>
+        </div>
+      `;
+      window.selectedP1InvOp = null;
+      document.getElementById("p1-inv-num").focus();
+    }
+
+    function selectP1InvOp(op) {
+      window.selectedP1InvOp = op;
+      document.querySelectorAll("#workspace .options-grid .btn-option").forEach(b => b.classList.remove("selected"));
+      const btnMap = { '+': 'btn-inv-add', '-': 'btn-inv-sub', '*': 'btn-inv-mult', '/': 'btn-inv-div' };
+      document.getElementById(btnMap[op]).classList.add("selected");
+    }
+
+    function submitP1Inv() {
+      const prob = phase1Problems[currentProblemIdx];
+      const num = parseInt(document.getElementById("p1-inv-num").value.trim(), 10);
+
+      if (window.selectedP1InvOp === prob.invOp && num === prob.numToElim) {
+        clearFeedback();
+        addTrail(`Motsatta räknesätt: ${prob.invOpLabel} med ${prob.numToElim}`);
+        renderPhase1Step4();
+      } else {
+        attemptPenalized = true;
+        showFeedback("Välj rätt motsatt räknesätt och skriv in rätt tal.", true);
+      }
+    }
+
+    function renderPhase1Step4() {
+      highlightRules([2, 4]);
+      const prob = phase1Problems[currentProblemIdx];
+
+      let rowHTML = "";
+      if (prob.type === "add" || prob.type === "sub") {
+        rowHTML = `
+          <div class="nb-line">
+            <input type="text" id="p1-bal-l" autofocus placeholder="">
+            <span>=</span>
+            <input type="text" id="p1-bal-r" placeholder="">
+          </div>
+        `;
+      } else if (prob.type.includes("mult")) {
+        const lhsTerm = prob.side === "left" ? `${prob.numToElim}${prob.var}` : prob.eqStr.split('=')[0].trim();
+        const rhsTerm = prob.side === "right" ? `${prob.numToElim}${prob.var}` : prob.eqStr.split('=')[1].trim();
+        rowHTML = `
+          <div class="nb-line">
+            ${formatFractionHTML(lhsTerm, `<input type="text" id="p1-bal-l" autofocus placeholder="">`)}
+            <span>=</span>
+            ${formatFractionHTML(rhsTerm, `<input type="text" id="p1-bal-r" placeholder="">`)}
+          </div>
+        `;
+      } else if (prob.type.includes("div")) {
+        if (prob.side === "left") {
+          rowHTML = `
+            <div class="nb-line">
+              <span><input type="text" id="p1-bal-l" autofocus placeholder=""> · ${formatFractionHTML(prob.var, prob.numToElim)}</span>
+              <span>=</span>
+              <span>${prob.eqStr.split('=')[1].trim()} · <input type="text" id="p1-bal-r" placeholder=""></span>
+            </div>
+          `;
+        } else {
+          rowHTML = `
+            <div class="nb-line">
+              <span><input type="text" id="p1-bal-l" autofocus placeholder=""> · ${prob.eqStr.split('=')[0].trim()}</span>
+              <span>=</span>
+              <span>${formatFractionHTML(prob.var, prob.numToElim)} · <input type="text" id="p1-bal-r" placeholder=""></span>
+            </div>
+          `;
+        }
+      }
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 4 av 4: Utför balanseringen</div>
+        <div class="prompt-text">1. Utför operationen på båda sidor:</div>
+        <div style="background:#f1f5f9; padding:0.75rem; border-radius:8px; display:flex; justify-content:center; gap:0.5rem; align-items:center;">
+          ${rowHTML}
+          <button id="btn-apply-bal" class="btn-submit" onclick="submitP1BalancePhase()">Utför</button>
+        </div>
+      `;
+
+      document.getElementById("p1-bal-l").focus();
+      document.getElementById("p1-bal-l").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p1-bal-r").focus();
+      });
+      document.getElementById("p1-bal-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitP1BalancePhase();
+      });
+    }
+
+    function checkP1BalanceInput(inputVal, prob) {
+      const val = inputVal.trim().replace(/\s+/g, '');
+      if (!val) return false;
+
+      if (prob.type === "add" || prob.type === "sub") {
+        const parsed = parseInt(val, 10);
+        const expectedNum = prob.invOp === '-' ? -prob.numToElim : prob.numToElim;
+        return !isNaN(parsed) && parsed === expectedNum;
+      } else {
+        const parsed = parseInt(val, 10);
+        return !isNaN(parsed) && parsed === prob.numToElim;
+      }
+    }
+
+    function submitP1BalancePhase() {
+      const prob = phase1Problems[currentProblemIdx];
+      const lVal = document.getElementById("p1-bal-l").value;
+      const rVal = document.getElementById("p1-bal-r").value;
+
+      const lOk = checkP1BalanceInput(lVal, prob);
+      const rOk = checkP1BalanceInput(rVal, prob);
+
+      if (!lOk || !rOk) {
+        attemptPenalized = true;
+        const hintStr = (prob.type === "add" || prob.type === "sub") ? `${prob.invOp}${prob.numToElim}` : `${prob.numToElim}`;
+        showFeedback(`Skriv in ${hintStr} på båda sidor.`, true);
+        return;
+      }
+
+      clearFeedback();
+
+      if (prob.type === "add" || prob.type === "sub") {
+        notebookLines.push(`<div class="nb-line"><span>${prob.invOp} ${prob.numToElim}</span><span>=</span><span>${prob.invOp} ${prob.numToElim}</span></div>`);
+      } else if (prob.type.includes("mult")) {
+        const lhsTerm = prob.side === "left" ? `${prob.numToElim}${prob.var}` : prob.eqStr.split('=')[0].trim();
+        const rhsTerm = prob.side === "right" ? `${prob.numToElim}${prob.var}` : prob.eqStr.split('=')[1].trim();
+        notebookLines.push(`<div class="nb-line">${formatFractionHTML(lhsTerm, prob.numToElim)} <span>=</span> ${formatFractionHTML(rhsTerm, prob.numToElim)}</div>`);
+      } else if (prob.type.includes("div")) {
+        if (prob.side === "left") {
+          notebookLines.push(`<div class="nb-line"><span>${prob.numToElim} · ${formatFractionHTML(prob.var, prob.numToElim)}</span><span>=</span><span>${prob.eqStr.split('=')[1].trim()} · ${prob.numToElim}</span></div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${prob.numToElim} · ${prob.eqStr.split('=')[0].trim()}</span><span>=</span><span>${formatFractionHTML(prob.var, prob.numToElim)} · ${prob.numToElim}</span></div>`);
+        }
+      }
+      renderNotebook();
+
+      renderPhase1Step5(lVal, rVal);
+    }
+
+    function renderPhase1Step5(savedL, savedR) {
+      highlightRules([1, 2]);
+      const prob = phase1Problems[currentProblemIdx];
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 5: Räkna ut</div>
+        <div class="prompt-text">Räkna ut resultatet för varje sida:</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; margin-top:0.5rem;">
+          <input type="text" id="p1-final-l" placeholder="" autofocus>
+          <span>=</span>
+          <input type="text" id="p1-final-r" placeholder="">
+          <button class="btn-submit" onclick="submitP1FinalPhase()">Svara</button>
+        </div>
+      `;
+
+      const p1FinalL = document.getElementById("p1-final-l");
+      p1FinalL.focus();
+      p1FinalL.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p1-final-r").focus();
+      });
+      document.getElementById("p1-final-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitP1FinalPhase();
+      });
+    }
+
+    function submitP1FinalPhase() {
+      const prob = phase1Problems[currentProblemIdx];
+      const lFinal = document.getElementById("p1-final-l").value.trim().toLowerCase();
+      const rFinal = document.getElementById("p1-final-r").value.trim().toLowerCase();
+
+      const expectedVar = prob.var.toLowerCase();
+      const expectedAnsStr = prob.ans.toString();
+
+      const finalCorrect = (lFinal === expectedVar && rFinal === expectedAnsStr) || (lFinal === expectedAnsStr && rFinal === expectedVar);
+
+      if (finalCorrect) {
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        notebookLines.push(`<div class="nb-line" style="color:var(--success);">${prob.var} = ${prob.ans}</div>`);
+        renderNotebook();
+
+        handleCorrectSubmission();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Fel svar på sista raden. Skriv in t.ex. ${prob.var} = ${prob.ans} eller ${prob.ans} = ${prob.var}.`, true);
+      }
+    }
+
+    /* ---------------- PHASE 2 LOGIC ---------------- */
+
+    function renderPhase2Step2() {
+      highlightRules([2]);
+      selectedOps = [];
+      workspace.innerHTML = `
+        <div class="step-header">Del 1: Steg 2 - Identifiera räknesätt</div>
+        <div class="prompt-text">Markera räknesätten på variabelns sida:</div>
+        <div class="options-grid" style="margin-bottom:0.75rem;">
+          <button id="btn-m-add" class="btn-option" onclick="togglePhase2Op('add')">Addition (+)</button>
+          <button id="btn-m-sub" class="btn-option" onclick="togglePhase2Op('sub')">Subtraktion (-)</button>
+          <button id="btn-m-mult" class="btn-option" onclick="togglePhase2Op('mult')">Multiplikation (·)</button>
+          <button id="btn-m-div" class="btn-option" onclick="togglePhase2Op('div')">Division (÷)</button>
+        </div>
+        <button class="btn-submit" onclick="submitPhase2Step2()">Bekräfta</button>
+      `;
+    }
+
+    function togglePhase2Op(op) {
+      const btnMap = { add: 'btn-m-add', sub: 'btn-m-sub', mult: 'btn-m-mult', div: 'btn-m-div' };
+      const btn = document.getElementById(btnMap[op]);
+      if (selectedOps.includes(op)) {
+        selectedOps = selectedOps.filter(o => o !== op);
+        btn.classList.remove("selected");
+      } else {
+        selectedOps.push(op);
+        btn.classList.add("selected");
+      }
+    }
+
+    function submitPhase2Step2() {
+      const prob = phase2Problems[currentProblemIdx];
+      const correctOps = prob.opsOnSide;
+      const isCorrect = selectedOps.length === correctOps.length && selectedOps.every(o => correctOps.includes(o));
+
+      if (isCorrect) {
+        clearFeedback();
+        const opLabels = { add: 'Addition', sub: 'Subtraktion', mult: 'Multiplikation', div: 'Division' };
+        addTrail(`Räknesätt på sidan: ${selectedOps.map(o => opLabels[o]).join(" och ")}`);
+        renderPhase2Step3();
+      } else {
+        attemptPenalized = true;
+        showFeedback("Identifiera alla räknesätt som finns på samma sida som variabeln.", true);
+      }
+    }
+
+    function renderPhase2Step3() {
+      highlightRules([3]);
+      workspace.innerHTML = `
+        <div class="step-header">Del 1: Steg 3 - Prioritering</div>
+        <div class="prompt-text">Vad är det svagaste räknesättet enligt PEMDAS?</div>
+        <div class="options-grid">
+          <button id="btn-w-add" class="btn-option" onclick="submitPhase2Step3('add')">Addition (+)</button>
+          <button id="btn-w-sub" class="btn-option" onclick="submitPhase2Step3('sub')">Subtraktion (-)</button>
+          <button id="btn-w-mult" class="btn-option" onclick="submitPhase2Step3('mult')">Multiplikation (·)</button>
+          <button id="btn-w-div" class="btn-option" onclick="submitPhase2Step3('div')">Division (÷)</button>
+        </div>
+      `;
+    }
+
+    function submitPhase2Step3(chosenOp) {
+      const prob = phase2Problems[currentProblemIdx];
+      if (chosenOp === prob.weakestOp) {
+        clearFeedback();
+        const opLabels = { add: 'Addition', sub: 'Subtraktion', mult: 'Multiplikation', div: 'Division' };
+        addTrail(`Första räknesätt: ${opLabels[chosenOp]}`);
+        renderPhase2Step4();
+      } else {
+        attemptPenalized = true;
+        showFeedback("Enligt balansmetoden tar vi svagaste räknesättet (Addition/Subtraktion) först!", true);
+      }
+    }
+
+    function renderPhase2Step4() {
+      highlightRules([3]);
+      const prob = phase2Problems[currentProblemIdx];
+      workspace.innerHTML = `
+        <div class="step-header">Del 1: Steg 4 - Identifiera tal</div>
+        <div class="prompt-text">Vilket tal ska tas bort först?</div>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <input type="text" id="p2-num-first" autofocus onkeydown="if(event.key==='Enter') submitPhase2Step4()">
+          <button class="btn-submit" onclick="submitPhase2Step4()">Bekräfta</button>
+        </div>
+      `;
+      document.getElementById("p2-num-first").focus();
+    }
+
+    function submitPhase2Step4() {
+      const prob = phase2Problems[currentProblemIdx];
+      const val = parseInt(document.getElementById("p2-num-first").value.trim(), 10);
+
+      if (val === prob.numToElim) {
+        clearFeedback();
+        addTrail(`Tal att beröra först: ${prob.numToElim}`);
+        renderPhase2Step5();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Skriv in talet som berörs först (${prob.numToElim}).`, true);
+      }
+    }
+
+    function selectP2Op(side, op) {
+      if (side === 'L') {
+        p2SelectedOpL = op;
+        ['add', 'sub', 'mult', 'div'].forEach(o => {
+          const btn = document.getElementById(`p2-op-l-${o}`);
+          if (btn) btn.classList.remove('selected');
+        });
+        const opMap = { '+': 'add', '-': 'sub', '*': 'mult', '/': 'div' };
+        document.getElementById(`p2-op-l-${opMap[op]}`).classList.add('selected');
+      } else {
+        p2SelectedOpR = op;
+        ['add', 'sub', 'mult', 'div'].forEach(o => {
+          const btn = document.getElementById(`p2-op-r-${o}`);
+          if (btn) btn.classList.remove('selected');
+        });
+        const opMap = { '+': 'add', '-': 'sub', '*': 'mult', '/': 'div' };
+        document.getElementById(`p2-op-r-${opMap[op]}`).classList.add('selected');
+      }
+    }
+
+    function renderPhase2Step5() {
+      highlightRules([4]);
+      p2SelectedOpL = null;
+      p2SelectedOpR = null;
+
+      workspace.innerHTML = `
+        <div class="step-header">Del 2: Steg 5 - Första balanseringen</div>
+        <div class="prompt-text">Välj operation och skriv in talet för båda sidor:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:0.5rem; flex-wrap:wrap;">
+          
+          <div class="side-control-box">
+            <span>VL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p2-op-l-add" onclick="selectP2Op('L', '+')">+</button>
+              <button class="op-btn" id="p2-op-l-sub" onclick="selectP2Op('L', '-')">-</button>
+              <button class="op-btn" id="p2-op-l-mult" onclick="selectP2Op('L', '*')">·</button>
+              <button class="op-btn" id="p2-op-l-div" onclick="selectP2Op('L', '/')">÷</button>
+            </div>
+            <input type="text" id="p2-val-l" style="width:50px;">
+          </div>
+
+          <span>=</span>
+
+          <div class="side-control-box">
+            <span>HL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p2-op-r-add" onclick="selectP2Op('R', '+')">+</button>
+              <button class="op-btn" id="p2-op-r-sub" onclick="selectP2Op('R', '-')">-</button>
+              <button class="op-btn" id="p2-op-r-mult" onclick="selectP2Op('R', '*')">·</button>
+              <button class="op-btn" id="p2-op-r-div" onclick="selectP2Op('R', '/')">÷</button>
+            </div>
+            <input type="text" id="p2-val-r" style="width:50px;">
+          </div>
+
+        </div>
+        <button class="btn-submit" style="margin-top:0.75rem; align-self:center;" onclick="submitPhase2Step5()">Utför</button>
+      `;
+    }
+
+    function submitPhase2Step5() {
+      const prob = phase2Problems[currentProblemIdx];
+      const targetOp = prob.constOp === '+' ? '-' : '+';
+      const targetVal = prob.constVal;
+
+      const valL = parseInt(document.getElementById("p2-val-l").value.trim(), 10);
+      const valR = parseInt(document.getElementById("p2-val-r").value.trim(), 10);
+
+      if (p2SelectedOpL === targetOp && p2SelectedOpR === targetOp && valL === targetVal && valR === targetVal) {
+        clearFeedback();
+
+        if (targetOp === '/') {
+          const splitEq = prob.eqStr.split('=');
+          notebookLines.push(`<div class="nb-line">${formatFractionHTML(splitEq[0].trim(), targetVal)} <span>=</span> ${formatFractionHTML(splitEq[1].trim(), targetVal)}</div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${targetOp} ${targetVal}</span><span>=</span><span>${targetOp} ${targetVal}</span></div>`);
+        }
+
+        renderNotebook();
+        addTrail(`Balansering: ${targetOp}${targetVal} på båda sidor`);
+        renderPhase2Step5b();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Välj motsatt räknesätt och skriv in talet ${targetVal} på båda sidor.`, true);
+      }
+    }
+
+    function renderPhase2Step5b() {
+      highlightRules([1]);
+      const prob = phase2Problems[currentProblemIdx];
+
+      workspace.innerHTML = `
+        <div class="step-header">Del 2: Steg 5b - Förenkling 1</div>
+        <div class="prompt-text">Skriv den förenklade ekvationen:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.5rem; margin-top:0.5rem;">
+          <input type="text" id="p2-simp-l" style="width:110px;" autofocus>
+          <span>=</span>
+          <input type="text" id="p2-simp-r" style="width:110px;">
+          <button class="btn-submit" onclick="submitPhase2Step5b()">Bekräfta</button>
+        </div>
+      `;
+
+      document.getElementById("p2-simp-l").focus();
+      document.getElementById("p2-simp-l").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p2-simp-r").focus();
+      });
+      document.getElementById("p2-simp-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitPhase2Step5b();
+      });
+    }
+
+    function submitPhase2Step5b() {
+      const prob = phase2Problems[currentProblemIdx];
+      const simpL = document.getElementById("p2-simp-l").value.trim().replace(/\s+/g, '').toLowerCase();
+      const simpR = document.getElementById("p2-simp-r").value.trim().replace(/\s+/g, '').toLowerCase();
+
+      const expectedL = prob.stage1L.toLowerCase();
+      const expectedR = prob.stage1R.toLowerCase();
+
+      if ((simpL === expectedL && simpR === expectedR) || (simpL === expectedR && simpR === expectedL)) {
+        clearFeedback();
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        if (prob.stage1L.includes('/')) {
+          notebookLines.push(`<div class="nb-line">${formatFractionHTML(prob.var, prob.coeffVal)} <span>=</span> ${prob.stage1R}</div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${prob.stage1L}</span><span>=</span><span>${prob.stage1R}</span></div>`);
+        }
+        renderNotebook();
+        addTrail(`Förenklad: ${prob.stage1L} = ${prob.stage1R}`);
+        renderPhase2Step6();
+      } else {
+        attemptPenalized = true;
+        showFeedback("Kolla förenklingen. Vad blir resultatet när du utfört operationen på båda sidor?", true);
+      }
+    }
+
+    function renderPhase2Step6() {
+      highlightRules([2, 4]);
+      p2SelectedOpL = null;
+      p2SelectedOpR = null;
+
+      workspace.innerHTML = `
+        <div class="step-header">Del 2: Steg 6 - Andra balanseringen</div>
+        <div class="prompt-text">Välj operation och skriv in talet för båda sidor:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:0.5rem; flex-wrap:wrap;">
+          
+          <div class="side-control-box">
+            <span>VL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p2-op-l-add" onclick="selectP2Op('L', '+')">+</button>
+              <button class="op-btn" id="p2-op-l-sub" onclick="selectP2Op('L', '-')">-</button>
+              <button class="op-btn" id="p2-op-l-mult" onclick="selectP2Op('L', '*')">·</button>
+              <button class="op-btn" id="p2-op-l-div" onclick="selectP2Op('L', '/')">÷</button>
+            </div>
+            <input type="text" id="p2-val-l" style="width:50px;">
+          </div>
+
+          <span>=</span>
+
+          <div class="side-control-box">
+            <span>HL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p2-op-r-add" onclick="selectP2Op('R', '+')">+</button>
+              <button class="op-btn" id="p2-op-r-sub" onclick="selectP2Op('R', '-')">-</button>
+              <button class="op-btn" id="p2-op-r-mult" onclick="selectP2Op('R', '*')">·</button>
+              <button class="op-btn" id="p2-op-r-div" onclick="selectP2Op('R', '/')">÷</button>
+            </div>
+            <input type="text" id="p2-val-r" style="width:50px;">
+          </div>
+
+        </div>
+        <button class="btn-submit" style="margin-top:0.75rem; align-self:center;" onclick="submitPhase2Step6()">Utför</button>
+      `;
+    }
+
+    function submitPhase2Step6() {
+      const prob = phase2Problems[currentProblemIdx];
+      const targetOp = prob.coeffOp === '*' ? '/' : '*';
+      const targetVal = prob.coeffVal;
+
+      const valL = parseInt(document.getElementById("p2-val-l").value.trim(), 10);
+      const valR = parseInt(document.getElementById("p2-val-r").value.trim(), 10);
+
+      if (p2SelectedOpL === targetOp && p2SelectedOpR === targetOp && valL === targetVal && valR === targetVal) {
+        clearFeedback();
+
+        if (targetOp === '/') {
+          notebookLines.push(`<div class="nb-line">${formatFractionHTML(prob.stage1L, targetVal)} <span>=</span> ${formatFractionHTML(prob.stage1R, targetVal)}</div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${targetVal} · ${formatFractionHTML(prob.var, targetVal)}</span><span>=</span><span>${prob.stage1R} · ${targetVal}</span></div>`);
+        }
+
+        renderNotebook();
+        addTrail(`Balansering: ${targetOp === '/' ? '÷' : '·'}${targetVal} på båda sidor`);
+        renderPhase2Step6Final();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Välj motsatt operation till koefficienten och gör samma sak med ${targetVal} på båda sidor.`, true);
+      }
+    }
+
+    function renderPhase2Step6Final() {
+      highlightRules([1, 2]);
+      const prob = phase2Problems[currentProblemIdx];
+
+      workspace.innerHTML = `
+        <div class="step-header">Del 2: Steg 6b - Slutgiltigt svar</div>
+        <div class="prompt-text">Skriv det slutgiltiga svaret:</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; justify-content:center; margin-top:0.5rem;">
+          <input type="text" id="p2-final-l" placeholder="" autofocus>
+          <span>=</span>
+          <input type="text" id="p2-final-r" placeholder="">
+          <button class="btn-submit" onclick="submitP2Final()">Svara</button>
+        </div>
+      `;
+
+      const p2FinalL = document.getElementById("p2-final-l");
+      p2FinalL.focus();
+      p2FinalL.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p2-final-r").focus();
+      });
+      document.getElementById("p2-final-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitP2Final();
+      });
+    }
+
+    function submitP2Final() {
+      const prob = phase2Problems[currentProblemIdx];
+      const lFinal = document.getElementById("p2-final-l").value.trim().toLowerCase();
+      const rFinal = document.getElementById("p2-final-r").value.trim().toLowerCase();
+
+      const expectedVar = prob.var.toLowerCase();
+      const expectedAnsStr = prob.finalAns.toString();
+
+      const finalCorrect = (lFinal === expectedVar && rFinal === expectedAnsStr) || (lFinal === expectedAnsStr && rFinal === expectedVar);
+
+      if (finalCorrect) {
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        notebookLines.push(`<div class="nb-line" style="color:var(--success);">${prob.var} = ${prob.finalAns}</div>`);
+        renderNotebook();
+
+        handleCorrectSubmission();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Fel svar på sista raden. Skriv in t.ex. ${prob.var} = ${prob.finalAns} eller ${prob.finalAns} = ${prob.var}.`, true);
+      }
+    }
+
+    /* ---------------- PHASE 3 LOGIC ---------------- */
+
+    function renderPhase3Step1() {
+      highlightRules([3, 4]);
+      p3SelectedOpL = null;
+      p3SelectedOpR = null;
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 1</div>
+        <div class="prompt-text">Välj operation och skriv in talet för båda sidor:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:0.5rem; flex-wrap:wrap;">
+          
+          <div class="side-control-box">
+            <span>VL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p3-op-l-add" onclick="selectP3Op('L', '+')">+</button>
+              <button class="op-btn" id="p3-op-l-sub" onclick="selectP3Op('L', '-')">-</button>
+              <button class="op-btn" id="p3-op-l-mult" onclick="selectP3Op('L', '*')">·</button>
+              <button class="op-btn" id="p3-op-l-div" onclick="selectP3Op('L', '/')">÷</button>
+            </div>
+            <input type="text" id="p3-val-l" style="width:50px;">
+          </div>
+
+          <span>=</span>
+
+          <div class="side-control-box">
+            <span>HL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p3-op-r-add" onclick="selectP3Op('R', '+')">+</button>
+              <button class="op-btn" id="p3-op-r-sub" onclick="selectP3Op('R', '-')">-</button>
+              <button class="op-btn" id="p3-op-r-mult" onclick="selectP3Op('R', '*')">·</button>
+              <button class="op-btn" id="p3-op-r-div" onclick="selectP3Op('R', '/')">÷</button>
+            </div>
+            <input type="text" id="p3-val-r" style="width:50px;">
+          </div>
+
+        </div>
+        <button class="btn-submit" style="margin-top:0.75rem; align-self:center;" onclick="submitPhase3Step1()">Utför</button>
+      `;
+    }
+
+    function selectP3Op(side, op) {
+      if (side === 'L') {
+        p3SelectedOpL = op;
+        ['add', 'sub', 'mult', 'div'].forEach(o => {
+          const btn = document.getElementById(`p3-op-l-${o}`);
+          if (btn) btn.classList.remove('selected');
+        });
+        const opMap = { '+': 'add', '-': 'sub', '*': 'mult', '/': 'div' };
+        document.getElementById(`p3-op-l-${opMap[op]}`).classList.add('selected');
+      } else {
+        p3SelectedOpR = op;
+        ['add', 'sub', 'mult', 'div'].forEach(o => {
+          const btn = document.getElementById(`p3-op-r-${o}`);
+          if (btn) btn.classList.remove('selected');
+        });
+        const opMap = { '+': 'add', '-': 'sub', '*': 'mult', '/': 'div' };
+        document.getElementById(`p3-op-r-${opMap[op]}`).classList.add('selected');
+      }
+    }
+
+    function submitPhase3Step1() {
+      const prob = phase3Problems[currentProblemIdx];
+      const targetOp = prob.constOp === '-' ? '+' : '-';
+      const targetVal = prob.constVal;
+
+      const valL = parseInt(document.getElementById("p3-val-l").value.trim(), 10);
+      const valR = parseInt(document.getElementById("p3-val-r").value.trim(), 10);
+
+      if (p3SelectedOpL === targetOp && p3SelectedOpR === targetOp && valL === targetVal && valR === targetVal) {
+        clearFeedback();
+        
+        if (targetOp === '/') {
+          const splitEq = prob.eqStr.split('=');
+          notebookLines.push(`<div class="nb-line">${formatFractionHTML(splitEq[0].trim(), targetVal)} <span>=</span> ${formatFractionHTML(splitEq[1].trim(), targetVal)}</div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${targetOp} ${targetVal}</span><span>=</span><span>${targetOp} ${targetVal}</span></div>`);
+        }
+
+        renderNotebook();
+        addTrail(`Balansering: ${targetOp === '/' ? '÷' : targetOp}${targetVal} på båda sidor`);
+        renderPhase3Step2();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Gör exakt samma operation på BÅDA sidor.`, true);
+      }
+    }
+
+    function renderPhase3Step2() {
+      highlightRules([1]);
+      const prob = phase3Problems[currentProblemIdx];
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 2: Förenkla ekvationen</div>
+        <div class="prompt-text">Skriv den förenklade ekvationen:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.5rem; margin-top:0.5rem;">
+          <input type="text" id="p3-simp-l" style="width:110px;" autofocus>
+          <span>=</span>
+          <input type="text" id="p3-simp-r" style="width:110px;">
+          <button class="btn-submit" onclick="submitPhase3Step2()">Bekräfta</button>
+        </div>
+      `;
+
+      document.getElementById("p3-simp-l").focus();
+      document.getElementById("p3-simp-l").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p3-simp-r").focus();
+      });
+      document.getElementById("p3-simp-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitPhase3Step2();
+      });
+    }
+
+    function submitPhase3Step2() {
+      const prob = phase3Problems[currentProblemIdx];
+      const simpL = document.getElementById("p3-simp-l").value.trim().replace(/\s+/g, '').toLowerCase();
+      const simpR = document.getElementById("p3-simp-r").value.trim().replace(/\s+/g, '').toLowerCase();
+
+      const expectedL = prob.stage1L.toLowerCase();
+      const expectedR = prob.stage1R.toLowerCase();
+
+      if ((simpL === expectedL && simpR === expectedR) || (simpL === expectedR && simpR === expectedL)) {
+        clearFeedback();
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        if (prob.stage1L.includes('/')) {
+          notebookLines.push(`<div class="nb-line">${formatFractionHTML(prob.var, prob.coeffVal)} <span>=</span> ${prob.stage1R}</div>`);
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${prob.stage1L}</span><span>=</span><span>${prob.stage1R}</span></div>`);
+        }
+        renderNotebook();
+        addTrail(`Förenklad: ${prob.stage1L} = ${prob.stage1R}`);
+        renderPhase3Step3();
+      } else {
+        attemptPenalized = true;
+        showFeedback("Kolla förenklingen noggrant. Räkna ut vad varje sida blir.", true);
+      }
+    }
+
+    function renderPhase3Step3() {
+      highlightRules([2, 4]);
+      p3SelectedOpL = null;
+      p3SelectedOpR = null;
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 3</div>
+        <div class="prompt-text">Välj operation och skriv in talet för båda sidor:</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:0.5rem; flex-wrap:wrap;">
+          
+          <div class="side-control-box">
+            <span>VL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p3-op-l-add" onclick="selectP3Op('L', '+')">+</button>
+              <button class="op-btn" id="p3-op-l-sub" onclick="selectP3Op('L', '-')">-</button>
+              <button class="op-btn" id="p3-op-l-mult" onclick="selectP3Op('L', '*')">·</button>
+              <button class="op-btn" id="p3-op-l-div" onclick="selectP3Op('L', '/')">÷</button>
+            </div>
+            <input type="text" id="p3-val-l" style="width:50px;">
+          </div>
+
+          <span>=</span>
+
+          <div class="side-control-box">
+            <span>HL:</span>
+            <div class="op-selector">
+              <button class="op-btn" id="p3-op-r-add" onclick="selectP3Op('R', '+')">+</button>
+              <button class="op-btn" id="p3-op-r-sub" onclick="selectP3Op('R', '-')">-</button>
+              <button class="op-btn" id="p3-op-r-mult" onclick="selectP3Op('R', '*')">·</button>
+              <button class="op-btn" id="p3-op-r-div" onclick="selectP3Op('R', '/')">÷</button>
+            </div>
+            <input type="text" id="p3-val-r" style="width:50px;">
+          </div>
+
+        </div>
+        <button class="btn-submit" style="margin-top:0.75rem; align-self:center;" onclick="submitPhase3Step3()">Utför</button>
+      `;
+    }
+
+    function submitPhase3Step3() {
+      const prob = phase3Problems[currentProblemIdx];
+      const targetOp = prob.coeffOp === '*' ? '/' : '*';
+      const targetVal = prob.coeffVal;
+
+      const valL = parseInt(document.getElementById("p3-val-l").value.trim(), 10);
+      const valR = parseInt(document.getElementById("p3-val-r").value.trim(), 10);
+
+      if (p3SelectedOpL === targetOp && p3SelectedOpR === targetOp && valL === targetVal && valR === targetVal) {
+        clearFeedback();
+
+        if (targetOp === '/') {
+          if (prob.side === "left") {
+            notebookLines.push(`<div class="nb-line">${formatFractionHTML(prob.stage1L, targetVal)} <span>=</span> ${formatFractionHTML(prob.stage1R, targetVal)}</div>`);
+          } else {
+            notebookLines.push(`<div class="nb-line">${formatFractionHTML(prob.stage1L, targetVal)} <span>=</span> ${formatFractionHTML(prob.stage1R, targetVal)}</div>`);
+          }
+        } else {
+          notebookLines.push(`<div class="nb-line"><span>${targetVal} · ${formatFractionHTML(prob.var, targetVal)}</span><span>=</span><span>${prob.stage1R} · ${targetVal}</span></div>`);
+        }
+
+        renderNotebook();
+        addTrail(`Balansering: ${targetOp === '/' ? '÷' : '·'}${targetVal} på båda sidor`);
+        renderPhase3Step4();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Välj motsatt operation till koefficienten och gör exakt samma sak med talet ${targetVal} på BÅDA sidor.`, true);
+      }
+    }
+
+    function renderPhase3Step4() {
+      highlightRules([1, 2]);
+      const prob = phase3Problems[currentProblemIdx];
+
+      workspace.innerHTML = `
+        <div class="step-header">Steg 4: Slutgiltigt Svar</div>
+        <div class="prompt-text">Skriv det slutgiltiga svaret:</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; justify-content:center; margin-top:0.5rem;">
+          <input type="text" id="p3-final-l" placeholder="" autofocus>
+          <span>=</span>
+          <input type="text" id="p3-final-r" placeholder="">
+          <button class="btn-submit" onclick="submitP3Final()">Svara</button>
+        </div>
+      `;
+
+      const p3FinalL = document.getElementById("p3-final-l");
+      p3FinalL.focus();
+      p3FinalL.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("p3-final-r").focus();
+      });
+      document.getElementById("p3-final-r").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitP3Final();
+      });
+    }
+
+    function submitP3Final() {
+      const prob = phase3Problems[currentProblemIdx];
+      const lFinal = document.getElementById("p3-final-l").value.trim().toLowerCase();
+      const rFinal = document.getElementById("p3-final-r").value.trim().toLowerCase();
+
+      const expectedVar = prob.var.toLowerCase();
+      const expectedAnsStr = prob.finalAns.toString();
+
+      const finalCorrect = (lFinal === expectedVar && rFinal === expectedAnsStr) || (lFinal === expectedAnsStr && rFinal === expectedVar);
+
+      if (finalCorrect) {
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        notebookLines.push(`<div class="nb-line" style="color:var(--success);">${prob.var} = ${prob.finalAns}</div>`);
+        renderNotebook();
+
+        handleCorrectSubmission();
+      } else {
+        attemptPenalized = true;
+        showFeedback(`Fel svar. Skriv in t.ex. ${prob.var} = ${prob.finalAns} eller ${prob.finalAns} = ${prob.var}.`, true);
+      }
+    }
+
+    /* ---------------- PHASE 4 LOGIC (Anteckningsbok / Notebook) ---------------- */
+
+    function renderPhase4Step1() {
+      highlightRules([1, 2, 3, 4]);
+      workspace.innerHTML = `
+        <div class="step-header">Självständig beräkning</div>
+        <div class="prompt-text">Lös ekvationen steg för steg i din anteckningsbok. Skriv sedan in svaret här:</div>
+        <div style="display:flex; gap:0.5rem; align-items:center; justify-content:center; margin-top:0.5rem;">
+          <input type="text" id="p4-ans" autofocus style="width:160px;" placeholder="t.ex. x = ..." onkeydown="if(event.key==='Enter') submitPhase4Step1()">
+          <button class="btn-submit" onclick="submitPhase4Step1()">Bekräfta</button>
+        </div>
+      `;
+
+      const inputP4 = document.getElementById("p4-ans");
+      if (inputP4) inputP4.focus();
+    }
+
+    function submitPhase4Step1() {
+      const prob = phase4Problems[currentProblemIdx];
+      const input = document.getElementById("p4-ans").value.trim().toLowerCase().replace(/\s+/g, '');
+
+      if (input.includes("1" + prob.var)) {
+        attemptPenalized = true;
+        showFeedback(`Skriv ${prob.var} istället för 1${prob.var}.`, true);
+        return;
+      }
+
+      const expectedVar = prob.var.toLowerCase();
+      const expectedAnsStr = prob.ans.toString();
+
+      const isCorrect = input === `${expectedVar}=${expectedAnsStr}` || input === `${expectedAnsStr}=${expectedVar}`;
+
+      if (isCorrect) {
+        notebookLines.push(`<div class="nb-divider"></div>`);
+        notebookLines.push(`<div class="nb-line" style="color:var(--success);">${prob.var} = ${prob.ans}</div>`);
+        renderNotebook();
+        handleCorrectSubmission();
+      } else {
+        attemptPenalized = true;
+        if (input === expectedAnsStr) {
+          showFeedback(`Vänligen skriv hela svaret i formatet: ${prob.var} = ${prob.ans}`, true);
+        } else {
+          showFeedback(`Icke korrekt. Kolla uträkningen i din anteckningsbok en gång till!`, true);
+        }
+      }
+    }
+
+    /* ---------------- GENERAL APP HELPERS ---------------- */
+
+    function handleCorrectSubmission() {
+      if (!attemptPenalized) {
+        score += 1;
+        showFeedback("Snyggt jobbat! Variabeln är nu isolerad. +1 poäng.", false);
+      } else {
+        showFeedback("Rätt lösning! Du går vidare (0 poäng på grund av tidigare fel).", false);
+      }
+
+      currentProblemIdx++;
+      updateProgress();
+
+      workspace.innerHTML = `
+        <button class="btn-next" onclick="proceedToNextProblem()">Nästa uppgift →</button>
+      `;
+    }
+
+    function proceedToNextProblem() {
+      let total = phase1Problems.length;
+      if (currentPhase === 2) total = phase2Problems.length;
+      if (currentPhase === 3) total = phase3Problems.length;
+      if (currentPhase === 4) total = phase4Problems.length;
+
+      if (currentProblemIdx >= total) {
+        handlePhaseCompletion();
+      } else {
+        loadProblem();
+      }
+    }
+
+    function handlePhaseCompletion() {
+      if (currentPhase === 1) {
+        phase2Unlocked = true;
+        tabFas2.disabled = false;
+        tabFas2.innerText = "Fas 2";
+        showModal("Fas 1 Klar! 🎉", "Du har bemästrat enstegsekvationer. Nu låser vi upp Fas 2 med tvåstegsekvationer.", "Starta Fas 2", () => {
+          switchPhase(2);
+        });
+      } else if (currentPhase === 2) {
+        phase3Unlocked = true;
+        tabFas3.disabled = false;
+        tabFas3.innerText = "Fas 3";
+        showModal("Fas 2 Klar! 🎉", "Grymt jobbat! Nu går vi vidare till Fas 3 där stödet tas bort och du utför balanseringen direkt.", "Starta Fas 3", () => {
+          switchPhase(3);
+        });
+      } else if (currentPhase === 3) {
+        phase4Unlocked = true;
+        tabFas4.disabled = false;
+        tabFas4.innerText = "Fas 4";
+        showModal("Fas 3 Klar! 🎉", "Snyggt jobbat! Nu går vi vidare till Fas 4 där du beräknar ekvationen steg för steg i din anteckningsbok.", "Starta Fas 4", () => {
+          switchPhase(4);
+        });
+      } else {
+        showModal("Alla Faser Klara! 🏆", `Grattis! Du har genomfört samtliga faser med totalt ${score} poäng!`, "Börja Om", () => {
+          switchPhase(1);
+        });
+      }
+    }
+
+    function switchPhase(phaseNum) {
+      if (phaseNum === 2 && !phase2Unlocked) return;
+      if (phaseNum === 3 && !phase3Unlocked) return;
+      if (phaseNum === 4 && !phase4Unlocked) return;
+
+      currentPhase = phaseNum;
+      currentProblemIdx = 0;
+      score = 0;
+
+      if (currentPhase === 1) phase1Problems = generatePhase1Problems();
+      if (currentPhase === 2) phase2Problems = generatePhase2Problems();
+      if (currentPhase === 3) phase3Problems = generatePhase3Problems();
+      if (currentPhase === 4) phase4Problems = generatePhase4Problems();
+
+      tabFas1.classList.toggle("active", phaseNum === 1);
+      tabFas2.classList.toggle("active", phaseNum === 2);
+      tabFas3.classList.toggle("active", phaseNum === 3);
+      tabFas4.classList.toggle("active", phaseNum === 4);
+
+      loadProblem();
+    }
+
+    function showModal(title, body, btnText, action) {
+      document.getElementById("modal-title").innerText = title;
+      document.getElementById("modal-body").innerText = body;
+      const btn = document.getElementById("modal-btn");
+      btn.innerText = btnText;
+      btn.onclick = () => {
+        closeModal();
+        if (action) action();
+      };
+      document.getElementById("modal").classList.add("active");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("active");
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="06374927-c40a-4d4d-983a-51f13e2a9c7a" data-app-host="app.netlify.com" data-account-tier="free"></script>
